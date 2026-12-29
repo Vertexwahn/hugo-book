@@ -1,5 +1,7 @@
 ---
 weight: 55
+params:
+  bookFigureNumbers: true
 ---
 
 # Figures
@@ -35,3 +37,25 @@ This Hugo setting affects all images that stand alone. Images without a caption 
 
 ![Placeholder image](/placeholder.svg "Caption with **inline** markdown")
 {style="width: 50%"}
+
+## Numbers and References
+
+Set `BookFigureNumbers` in your site config, or `bookFigureNumbers` in the frontmatter of a page, to number the figures
+
+```toml {filename=hugo.toml}
+[params]
+  BookFigureNumbers = true
+```
+
+Use the `figref` shortcode to refer to a figure on the same page by the file name of its image, without the extension
+
+```tpl
+{{</* figref "placeholder" */>}} shows a placeholder.
+```
+
+{{< figref "placeholder" >}} shows a placeholder.
+
+- The numbers start at 1 on every page.
+- A reference can stand before its figure. The build fails if the page has no such figure.
+- Set an id in the attributes, like `{#my-figure}`, to refer to a figure by another name than its file name.
+- Shortcodes called with `{{</* shortcode */>}}` render their content after the page. Figures inside of them get the last numbers, and only references after the shortcode find them.

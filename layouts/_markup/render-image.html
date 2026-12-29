@@ -3,9 +3,16 @@
   {{- $destination = partial "docs/links/portable-image" . -}}
 {{- end -}}
 {{- if and .IsBlock .Title -}}
-<figure {{ partial "docs/html-attrs" .Attributes | safeHTMLAttr }}>
+{{- $id := .Attributes.id | default (printf "fig-%s" (path.BaseName .Destination | anchorize)) -}}
+{{- $number := 0 -}}
+{{- if .Page.Param "BookFigureNumbers" | default false -}}
+  {{- $figures := .Page.Store.Get "bookFigures" | default dict -}}
+  {{- $number = index $figures $id | default (add (len $figures) 1) -}}
+  {{- .Page.Store.SetInMap "bookFigures" $id $number -}}
+{{- end -}}
+<figure {{ partial "docs/html-attrs" (merge .Attributes (dict "id" $id)) | safeHTMLAttr }}>
   <img src="{{ $destination | safeURL }}" alt="{{ .Text }}" />
-  <figcaption>{{ .Page.RenderString .Title }}</figcaption>
+  <figcaption>{{ with $number }}{{ partial "docs/text/i18n" "Figure" }} {{ . }}: {{ end }}{{ .Page.RenderString .Title }}</figcaption>
 </figure>
 {{- else -}}
 <img src="{{ $destination | safeURL }}" alt="{{ .Text }}" {{ with .Title }}title="{{ . }}"{{ end }}{{ with .Attributes }} {{ partial "docs/html-attrs" . | safeHTMLAttr }}{{ end }}/>
